@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Wuselmark Warenketten</title>
+<meta name="claude:search" content="Warenketten und Gebäudeverhältnisse für das Aufbauspiel Wuselmark. Man wählt Volk und Ziel, zum Beispiel Soldaten oder Bretter, und sieht als Baum, wie viele Gebäude jeder Art nötig sind. Darunter stehen Merksätze zu den Verhältnissen und alle Gebäude mit Kosten. Tech Tree, Produktionsketten, Rechner; grüne Wiese mit gemalten Häusern.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>/* Im Spiel (?spiel) keine fremden Adressen laden, es muss auch ohne Internet gehen. */
+if(!/spiel/.test(location.search)){const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Grenze:wght@600;700&display=swap';document.head.append(l)}</script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#a9c76f,#1d2b15);--feld:light-dark(#c3da8d,#283a1d);--ink:light-dark(#1b2510,#edf3dc);--leise:light-dark(#3c4a28,#b9c8a0);--holz:light-dark(#5b3519,#120d08);--holzink:#fbeed3;--rot:light-dark(#b52f1c,#ff8a6b);--weg:light-dark(#6b4a24,#c9a46b);--karte:light-dark(#eef4dc,#334725)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 'Alegreya Sans',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Grenze,Georgia,serif;line-height:1.05;margin:0;text-wrap:balance}h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(30px,4vw,40px)}h3{font-size:24px}
+p{margin:0;max-width:62ch}.band{padding:clamp(22px,3vw,48px) max(4vw,16px)}.band>*{max-width:1240px;margin-inline:auto}
+.feld{background:var(--feld)}.holz{background:var(--holz);color:var(--holzink)}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border:0;border-radius:10px;padding:0 14px;background:var(--karte)}
+button[aria-pressed=true]{background:var(--holz);color:var(--holzink);font-weight:700}:focus-visible{outline:3px solid var(--rot);outline-offset:2px}
+.wahl{display:flex;flex-wrap:wrap;gap:8px}.ziele button{display:flex;align-items:center;gap:6px}
+#rechner{display:grid;gap:14px}.kopf{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:end;justify-content:space-between}
+.menge{display:flex;align-items:center;gap:12px}.menge output{font-weight:700;font-size:20px}.menge button{flex:none;width:48px;font-size:26px;line-height:1;padding:0}
+.baum{position:relative;display:flex;flex-direction:column;gap:46px;padding:6px 0}.stufe{display:flex;justify-content:space-around;gap:6px;position:relative;z-index:1}
+.baum svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.baum path{fill:none;stroke:var(--weg);stroke-linecap:round;opacity:.75}
+.knoten{flex:0 1 142px;text-align:center;display:grid;justify-items:center;line-height:1.15}.knoten .bild{margin-bottom:-8px}.knoten b{font-size:16px;hyphens:auto}.knoten b,.zahl{text-shadow:0 0 3px var(--bg),0 0 3px var(--bg),0 0 5px var(--bg),0 0 8px var(--bg)}
+.zahl{font:700 30px/1 Grenze,Georgia,serif;color:var(--rot)}.knoten small{font-size:14px;color:var(--leise)}
+.last{width:76px;max-width:90%;height:6px;border-radius:3px;background:var(--karte);overflow:hidden;margin-top:5px}.last i{display:block;height:100%;background:var(--weg)}.voll i{background:var(--rot)}
+.fluss .ware{margin-right:3px}.fluss{position:absolute;z-index:2;transform:translate(-50%,-50%);display:flex;align-items:center;background:var(--karte);border-radius:20px;padding:1px 8px 1px 3px;font-size:14px;font-weight:700;white-space:nowrap}
+.bild{display:block;width:var(--g);height:var(--g);background-repeat:no-repeat;flex:none}.ware{display:inline-block;vertical-align:-5px;flex:none;width:var(--g);height:var(--g)}
+.regeln{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,370px),1fr));gap:30px 40px;margin-top:24px}.regel p{color:inherit;margin-top:6px}
+.reihe{display:flex;align-items:end;gap:4px 10px;flex-wrap:wrap;margin-top:6px}.reihe>div{text-align:center;font-size:15px;line-height:1.15}.haufen{display:flex;justify-content:center}.haufen .bild+.bild{margin-left:-26px}.reihe strong{font:700 28px/1 Grenze,Georgia,serif;display:block}
+.liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr));gap:4px 32px;margin:10px 0 30px}.haus{display:flex;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid color-mix(in srgb,var(--ink) 22%,transparent)}.haus>div{flex:1;line-height:1.35}.haus b{font-size:18px}.haus p{font-size:15px;color:var(--leise)}.haus span.z{white-space:nowrap;margin-right:8px}
+.klein{font-size:15px;color:var(--leise)}label.an{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}input{width:22px;height:22px;accent-color:var(--rot)}
+@media(min-width:1000px){.baum{flex-direction:row;gap:0;justify-content:space-between;align-items:stretch;min-height:440px}.stufe{flex-direction:column;align-items:center;gap:14px;flex:0 1 142px}.knoten{flex:none;width:100%}}
+</style></head><body>
+<section class="band"><div id="rechner">
+<div class="kopf"><h1>Was brauche ich wofür?</h1><div class="wahl" id="volk" role="group" aria-label="Volk"></div></div>
+<div class="wahl ziele" id="ziele" role="group" aria-label="Ziel"></div>
+<div class="kopf"><div class="menge"><button id="minus" aria-label="weniger">−</button><output id="satz"></output><button id="plus" aria-label="mehr">+</button></div>
+<div class="wahl"><label class="an" id="essenl"><input type="checkbox" id="essen" checked>Essen für Bergleute</label><label class="an" id="kohlel"><input type="checkbox" id="kohle">Kohle aus Holz</label></div></div>
+<div class="baum" id="baum"></div>
+<p class="klein">Die rote Zahl sagt, wie viele Häuser du brauchst. Der Balken darunter zeigt, wie stark sie ausgelastet sind, bei Rot ist Schluss. An den Wegen steht, wie viel je Minute fließt.</p>
+</div></section>
+<section class="band holz"><div><h2>Verhältnisse zum Merken</h2><div class="regeln" id="regeln"></div></div></section>
+<section class="band feld"><div><h2>Alle Gebäude</h2><p class="klein" id="kostentext" style="margin:8px 0 22px"></p><div id="alle"></div>
+<p class="klein">Mengen je Minute sind im Spiel gemessen, bei kurzen Wegen und vollem Vorrat. Mit langen Wegen, zu wenig Trägern oder leerem Wald wird es weniger. Minen rechnen mit dem Lieblingsessen der Bergleute, anderes Essen hält halb so lange.</p></div></section>
+<script src="daten.js"></script>
+<script>{
+const {haus:H,ware:W,cats:C,bilder:B}=window.DATEN,$=i=>document.getElementById(i),VOLK={rom:'Römer',wik:'Wikinger',may:'Maya'};
+const TRANK={rom:'vineyard',wik:'meadery',may:'distillery'};
+const ZIEL={soldaten:['sword','Soldaten','weaponsmith','barracks'],bretter:['plank','Bretter','sawmill'],brot:['bread','Brot','bakery'],fleisch:['meat','Fleisch','butcher'],werkzeug:['hammer','Werkzeug','toolsmith'],gold:['gold','Gold','goldsmelter'],segen:['drink','Segen','shrine']};
+const MZ={weaponsmith:'Waffenschmieden',sawmill:'Sägewerke',bakery:'Backstuben',butcher:'Schlachtereien',toolsmith:'Werkzeugschmieden',goldsmelter:'Goldschmelzen',shrine:'Schreine'};
+let z={volk:'rom',ziel:'soldaten',n:1};try{Object.assign(z,JSON.parse(localStorage.getItem('wuselketten')||'{}'))}catch{}
+if(ZIEL[location.hash.slice(1)])z.ziel=location.hash.slice(1);if(!VOLK[z.volk])z.volk='rom';if(!ZIEL[z.ziel])z.ziel='soldaten';z.n=Math.min(9,Math.max(1,z.n|0));
+const zahl=x=>(Math.round(x*10)/10).toLocaleString('de-DE');
+const bild=(t,g)=>{const L=B[z.volk],i=L.indexOf(t),r=Math.ceil(L.length/8);return`<span class="bild" style="--g:${g}px;background-image:url(${z.volk}.webp);background-size:${g*8}px ${g*r}px;background-position:${-(i%8)*g}px ${-(i>>3)*g}px"></span>`};
+const ware=(w,g=24)=>{const i=B.common.indexOf(w);return`<span class="ware" role="img" aria-label="${W[w]}" title="${W[w]}" style="--g:${g}px;background:url(common.webp) ${-(i%7)*g}px ${-Math.floor(i/7)*g}px/${g*7}px ${g*4}px"></span>`};
+/* Bedarf je Minute rückwärts durch die Kette */
+function rechne(){
+  const [, ,treiber,ende]=ZIEL[z.ziel],essen=$('essen').checked,kohle=$('kohle').checked,ab={},E=[];
+  const quelle=w=>w==='coal'?(kohle?'charcoal':'coalmine'):w==='drink'?TRANK[z.volk]:{log:'woodcutter',plank:'sawmill',grain:'farm',flour:'mill',water:'well',bread:'bakery',pig:'piggery',meat:'butcher',fish:'fisher',ironore:'ironmine',goldore:'goldmine',iron:'smelter',gold:'goldsmelter',honey:'beekeeper',agave:'agavefarm',baum:'forester'}[w];
+  const kante=(von,nach,w,m)=>{const e=E.find(e=>e.von===von&&e.nach===nach&&e.w===w);e?e.m+=m:E.push({von,nach,w,m})};
+  const brauche=(t,m)=>{ab[t]=(ab[t]||0)+m;const d=H[t],je=Object.values(d.aus)[0]||1,ein=Object.entries(d.ein).map(([w,n])=>[w,n/je]);if(t==='woodcutter')ein.push(['baum',1]);if(d.fav&&essen)ein.push([d.fav,1/(d.runs*2)]);for(const[w,n]of ein){const q=quelle(w);kante(q,t,w,m*n);brauche(q,m*n)}};
+  const m=z.n*H[treiber].rate;brauche(treiber,m);if(ende){ab[ende]=m;E.push({von:treiber,nach:ende,w:'sword',m})}
+  const st={},tief=t=>st[t]??=Math.max(-1,...E.filter(e=>e.von===t).map(e=>tief(e.nach)))+1;Object.keys(ab).forEach(tief);
+  const K=Object.keys(ab).map(t=>{const x=ab[t]/H[t].rate,n=t===treiber?z.n:Math.max(1,Math.ceil(x-.15));return{t,n,last:x/n,st:st[t]}});return{K,E,m,treiber}}
+function male(){
+  const{K,E,m,treiber}=rechne(),max=Math.max(...K.map(k=>k.st)),eng=$('baum').clientWidth<900,vier=Math.max(...Array.from({length:max+1},(_,s)=>K.filter(k=>k.st===s).length)),g=eng?Math.min(104,($('baum').clientWidth/vier-8)|0):Math.min(128,($('baum').clientWidth/(max+1)-16)|0);
+  $('satz').textContent=`${z.n} ${z.n>1?MZ[treiber]:H[treiber].n}: ${zahl(m)} ${ZIEL[z.ziel][1]} je Minute`;
+  $('baum').innerHTML='<svg aria-hidden="true"></svg>'+Array.from({length:max+1},(_,i)=>`<div class="stufe">${K.filter(k=>k.st===max-i).map(k=>`<div class="knoten" data-t="${k.t}">${bild(k.t,g)}<span class="zahl">${k.n}×</span><b lang="de">${H[k.t].n}</b><div class="last ${k.last>1?'voll':''}" role="img" aria-label="${Math.round(k.last*100)} Prozent ausgelastet"><i style="width:${Math.min(100,k.last*100)}%"></i></div></div>`).join('')}</div>`).join('');
+  $('essenl').hidden=!['soldaten','werkzeug','gold'].includes(z.ziel);$('kohlel').hidden=$('essenl').hidden;$('essenl').style.display=$('kohlel').style.display=$('essenl').hidden?'none':'';
+  wege(E)}
+function wege(E){const b=$('baum'),R=b.getBoundingClientRect(),quer=getComputedStyle(b).flexDirection==='row',P={};b.querySelectorAll('.fluss').forEach(x=>x.remove());b.querySelectorAll('.knoten').forEach(k=>{const r=k.getBoundingClientRect(),q=k.querySelector('.bild').getBoundingClientRect();P[k.dataset.t]={x:r.left-R.left+r.width/2,o:r.top-R.top,u:r.bottom-R.top,l:q.left-R.left,r:q.right-R.left,m:q.top-R.top+q.height*.55}});
+  const mx=Math.max(...E.map(e=>e.m));let s='';const mal={};for(const e of E){const a=P[e.von],c=P[e.nach],dick=2+5*Math.sqrt(e.m/mx),nr=mal[e.von]=(mal[e.von]||0)+1;let x1,y1,x2,y2,d;
+    if(quer){x1=a.r-10;y1=a.m;x2=c.l+8;y2=c.m;const h=(x2-x1)*.5;d=`M${x1} ${y1}C${x1+h} ${y1} ${x2-h} ${y2} ${x2} ${y2}`}else{x1=a.x;y1=a.u+2;x2=c.x;y2=c.o+10;const h=(y2-y1)*.5;d=`M${x1} ${y1}C${x1} ${y1+h} ${x2} ${y2-h} ${x2} ${y2}`}
+    s+=`<path d="${d}" stroke-width="${dick.toFixed(1)}"/>`;e.d=d;void nr}
+  const svg=b.querySelector('svg');svg.innerHTML=s;[...svg.children].forEach((p,i)=>{const e=E[i],L=p.getTotalLength(),weit=quer?P[e.nach].l-P[e.von].r>120:P[e.nach].o-P[e.von].u>120,q=p.getPointAtLength(weit?(quer?22:26):L*.5);b.insertAdjacentHTML('beforeend',`<span class="fluss" style="left:${q.x}px;top:${q.y}px">${e.w==='baum'?'Bäume ':ware(e.w,22)}${zahl(e.m)}</span>`)})}
+const REGELN=()=>[['Holz',[['forester',1],['woodcutter',2],['sawmill',1]],'Ein Förster pflanzt genug für zwei Holzfäller. Ohne Förster ist der Wald irgendwann leer.'],
+['Brot',[['farm',2],['mill',1],['well',1],['bakery',2]],'Eine Backstube ernährt drei Kohleminen.'],
+['Fleisch',[['farm',1],['well',1],['piggery',2],['butcher',1]],'Der Brunnen ist nur halb ausgelastet und kann noch eine Backstube versorgen.'],
+['Waffen',[['ironmine',1],['coalmine',1],['smelter',1],['weaponsmith',1]],'Gibt zwei Waffen je Minute, also zwei Soldaten. Die Kohle reicht gerade so.'],
+['Gold',[['goldmine',1],['coalmine',1],['goldsmelter',1]],'Die Kohlemine ist nicht einmal halb ausgelastet und versorgt zwei Goldschmelzen.'],
+z.volk==='rom'?['Segen',[['vineyard',2],['shrine',3]],'Zwei Weingüter reichen für drei Schreine.']:z.volk==='wik'?['Segen',[['beekeeper',2],['well',2],['meadery',4],['shrine',3]],'Eine Imkerei reicht für zwei Metsiedereien.']:['Segen',[['agavefarm',2],['distillery',4],['shrine',3]],'Ein Agavenfeld lastet zwei Brennereien aus.']];
+function rest(){
+  $('volk').innerHTML=Object.entries(VOLK).map(([k,n])=>`<button data-v="${k}" aria-pressed="${k===z.volk}">${n}</button>`).join('');
+  $('ziele').innerHTML=Object.entries(ZIEL).map(([k,[w,n]])=>`<button data-z="${k}" aria-pressed="${k===z.ziel}">${ware(w,28)}${n}</button>`).join('');
+  $('regeln').innerHTML=REGELN().map(([n,L,t])=>`<div class="regel"><h3>${n}</h3><div class="reihe">${L.map(([h,k])=>`<div><span class="haufen">${bild(h,k>2?66:82).repeat(k)}</span><strong>${k}</strong>${H[h].n}</div>`).join('')}</div><p>${t}</p></div>`).join('');
+  $('kostentext').textContent=`Kosten für ${VOLK[z.volk]}. ${z.volk==='wik'?'Wikinger bauen mit mehr Holz und weniger Stein.':z.volk==='may'?'Maya bauen mit mehr Stein und weniger Holz.':'Wikinger brauchen mehr Holz, Maya mehr Stein.'}`;
+  const mengen=o=>Object.entries(o).map(([w,n])=>`<span class="z">${n>1?n+' ':''}${ware(w)} ${W[w]}</span>`).join(' ');
+  $('alle').innerHTML=C.map(c=>{const L=Object.entries(H).filter(([,h])=>h.cat===c.id&&h.kosten[z.volk]);return L.length?`<h3>${c.name}</h3><div class="liste">${L.map(([t,h])=>{const[p,s,g]=h.kosten[z.volk],ein=mengen(h.ein),aus=h.wahl.length?h.wahl.map(w=>ware(w)).join(''):mengen(h.aus);
+    return`<div class="haus">${bild(t,92)}<div><b>${h.n}</b><div>${p?`<span class="z">${p} ${ware('plank')}</span>`:''}${s?`<span class="z">${s} ${ware('stone')}</span>`:''}${g?`<span class="z">${g} ${ware('gold')}</span>`:''}</div>${ein||aus?`<div>${ein&&!aus?'braucht ':''}${ein}${ein&&aus?' → ':ein?'':'liefert '}${aus}</div>`:''}<p>${[h.rate&&aus&&t!=='barracks'?`${zahl(h.rate)} je Minute`:'',h.fav?`isst am liebsten ${W[h.fav]}`:'',h.w?h.w+(h.z?` mit ${h.z}`:''):'',h.leute?`${h.leute} neue Siedler`:'',h.platz?`Platz für ${h.platz} Soldaten`:''].filter(Boolean).join(' · ')||h.t}</p></div></div>`}).join('')}</div>`:''}).join('')}
+function alles(){try{localStorage.setItem('wuselketten',JSON.stringify(z))}catch{}rest();male()}
+$('volk').onclick=e=>{const b=e.target.closest('button');if(b){z.volk=b.dataset.v;alles()}};
+$('ziele').onclick=e=>{const b=e.target.closest('button');if(b){z.ziel=b.dataset.z;history.replaceState(null,'','#'+z.ziel);alles()}};
+$('minus').onclick=()=>{z.n=Math.max(1,z.n-1);alles()};$('plus').onclick=()=>{z.n=Math.min(9,z.n+1);alles()};$('essen').onchange=$('kohle').onchange=male;
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(ZIEL[h]){z.ziel=h;alles()}});
+let breit=0;const ro=new ResizeObserver(()=>{const w=$('baum').clientWidth;if(w!==breit){breit=w;male()}});alles();ro.observe($('baum'));document.fonts?.ready.then(male);
+}</script></body></html>
